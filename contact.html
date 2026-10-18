@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b2b">
+  <meta name="description" content="Contact Ismail Aufi about software development opportunities, internships, projects, and collaboration.">
+  <meta name="author" content="Ismail Aufi">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ismail Aufi">
+  <meta property="og:title" content="Contact | Ismail Aufi">
+  <meta property="og:description" content="Contact Ismail Aufi about software development opportunities, internships, projects, and collaboration.">
+  <title>Contact | Ismail Aufi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="navigation container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Ismail Aufi home"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navigation-menu" id="primary-menu">
+        <a class="nav-link" href="index.html#home">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="skills.html">Skills</a>
+        <a class="nav-link" href="projects.html">Projects</a>
+        <a class="nav-link" href="journey.html">Journey</a>
+        <a class="nav-link active" href="contact.html" aria-current="page">Contact</a>
+        <span class="button button-small button-outline nav-cv nav-cv-pending" aria-disabled="true">CV coming soon</span>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-intro section container" aria-labelledby="contact-title">
+      <p class="eyebrow"><span class="eyebrow-line"></span> GET IN TOUCH</p>
+      <h1 id="contact-title">Let's <span>Connect</span></h1>
+      <p>Recruiters, potential clients, developers, and collaborators are welcome to reach out about internships, software projects, and other opportunities. I’d be glad to hear from you.</p>
+    </section>
+
+    <section class="section contact-hub-section" aria-label="Contact information and enquiry form">
+      <div class="container contact-hub-layout">
+        <div class="contact-info-column">
+          <div class="contact-info-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> CONTACT INFORMATION</p>
+            <h2>Choose how to <span>reach me.</span></h2>
+            <p>Email is the best way to get in touch. I’m based in Nigeria.</p>
+          </div>
+          <div class="contact-info-cards">
+            <article class="contact-info-card">
+              <span class="contact-info-icon" aria-hidden="true">@</span>
+              <div>
+                <h3>Email</h3>
+                <p>For enquiries and opportunities</p>
+                <a href="mailto:ismailaufiydt@gmail.com">ismailaufiydt@gmail.com</a>
+              </div>
+            </article>
+            <article class="contact-info-card">
+              <span class="contact-info-icon contact-info-icon-text" aria-hidden="true">GH</span>
+              <div>
+                <h3>GitHub</h3>
+                <p>Project profile</p>
+                <a class="contact-profile-link" data-contact-profile="github" href="" target="_blank" rel="noopener noreferrer" hidden>Visit my GitHub profile <span aria-hidden="true">↗</span></a>
+                <span class="contact-profile-placeholder" data-profile-placeholder="github">Profile URL not set yet. Add it in <code>js/main.js</code>.</span>
+              </div>
+            </article>
+            <article class="contact-info-card">
+              <span class="contact-info-icon contact-info-icon-text" aria-hidden="true">in</span>
+              <div>
+                <h3>LinkedIn</h3>
+                <p>Professional profile</p>
+                <a class="contact-profile-link" data-contact-profile="linkedin" href="" target="_blank" rel="noopener noreferrer" hidden>Visit my LinkedIn profile <span aria-hidden="true">↗</span></a>
+                <span class="contact-profile-placeholder" data-profile-placeholder="linkedin">Profile URL not set yet. Add it in <code>js/main.js</code>.</span>
+              </div>
+            </article>
+          </div>
+          <p class="contact-location"><span aria-hidden="true">◎</span> Nigeria</p>
+        </div>
+
+        <section class="contact-form-card" aria-labelledby="contact-form-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> SEND AN ENQUIRY</p>
+          <h2 id="contact-form-title">Tell me about it.</h2>
+          <p class="contact-form-intro">Share a few details and I’ll be happy to learn more.</p>
+          <div class="contact-form-message contact-form-success" id="contact-success" role="status" aria-live="polite" hidden></div>
+          <div class="contact-form-message contact-form-error" id="contact-error" role="alert" aria-live="assertive" hidden></div>
+          <p class="contact-form-setup-note" data-form-setup-note>Form delivery is not configured yet. To enable it, connect an HTTPS backend endpoint to a server-side email service, keep provider API keys on the server, and set the endpoint in <code>js/main.js</code>. Until then, please email me directly.</p>
+          <form id="contact-form" action="contact.html" method="post" novalidate>
+            <div class="contact-form-field">
+              <label for="contact-name">Full name <span aria-hidden="true">*</span></label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" required aria-describedby="contact-error">
+            </div>
+            <div class="contact-form-field">
+              <label for="contact-email">Email address <span aria-hidden="true">*</span></label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="contact-error">
+            </div>
+            <div class="contact-form-field">
+              <label for="contact-subject">Subject <span aria-hidden="true">*</span></label>
+              <input id="contact-subject" name="subject" type="text" required aria-describedby="contact-error">
+            </div>
+            <div class="contact-form-field">
+              <label for="contact-message">Message <span aria-hidden="true">*</span></label>
+              <textarea id="contact-message" name="message" rows="5" required aria-describedby="contact-error"></textarea>
+            </div>
+            <button class="button button-primary contact-submit" type="submit">
+              <span data-submit-label>Send message</span><span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <p class="contact-privacy-notice">The information you provide will be used only to respond to your enquiry.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand"><a class="brand brand-footer" href="index.html"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a><p>Software Engineering student building useful things for the web.</p></div>
+      <div class="footer-column">
+        <h2>Explore</h2>
+        <a href="index.html#home">Home</a>
+        <a href="about.html">About</a>
+        <a href="skills.html">Skills</a>
+        <a href="projects.html">Projects</a>
+        <a href="journey.html">Journey</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+      </div>
+      <div class="footer-column">
+        <h2>Say hello</h2>
+        <a href="mailto:ismailaufiydt@gmail.com">ismailaufiydt@gmail.com</a>
+        <a data-contact-profile="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
+        <a data-contact-profile="linkedin" href="" target="_blank" rel="noopener noreferrer" hidden>LinkedIn ↗</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span data-current-year></span> Ismail Aufi. Made with care.</span>
+      <a href="#main">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

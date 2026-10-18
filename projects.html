@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b2b">
+  <meta name="description" content="Explore web applications and systems built or in development by Ismail Aufi.">
+  <meta name="author" content="Ismail Aufi">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ismail Aufi">
+  <meta property="og:title" content="My Projects | Ismail Aufi">
+  <meta property="og:description" content="Explore web applications and systems built or in development by Ismail Aufi.">
+  <title>My Projects | Ismail Aufi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="navigation container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Ismail Aufi home"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navigation-menu" id="primary-menu">
+        <a class="nav-link" href="index.html#home">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="skills.html">Skills</a>
+        <a class="nav-link active" href="projects.html" aria-current="page">Projects</a>
+        <a class="nav-link" href="journey.html">Journey</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <span class="button button-small button-outline nav-cv nav-cv-pending" aria-disabled="true">CV coming soon</span>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="page-intro section container" aria-labelledby="projects-title">
+      <p class="eyebrow"><span class="eyebrow-line"></span> SELECTED WORK</p>
+      <h1 id="projects-title">My <span>Projects</span></h1>
+      <p>A selection of applications and systems I've built or am developing while growing as a software developer.</p>
+    </section>
+
+    <section class="project-showcase-section section" aria-label="Project showcase">
+      <div class="container">
+        <div class="project-filters" role="group" aria-label="Filter projects by category">
+          <button class="project-filter is-active" type="button" data-project-filter="all" aria-pressed="true">All</button>
+          <button class="project-filter" type="button" data-project-filter="education" aria-pressed="false">Education</button>
+          <button class="project-filter" type="button" data-project-filter="productivity" aria-pressed="false">Productivity</button>
+          <button class="project-filter" type="button" data-project-filter="organization-web" aria-pressed="false">Organization/Web</button>
+        </div>
+        <div class="project-showcase-grid" id="project-grid">
+          <article class="showcase-card" id="gdss-yandutse" data-project-id="gdss-yandutse" data-category="education">
+            <div class="project-showcase-image project-image-forest">
+              <img src="images/WhatsApp Image 2026-10-18 at 12.39.04 PM.jpeg" alt="Screenshot of the GDSS Yandutse School System" loading="lazy" decoding="async">
+             <!--<span class="project-image-placeholder"><span class="image-placeholder-mark" aria-hidden="true">01</span><span>Screenshot coming soon</span></span> -->
+            </div>
+            <div class="showcase-card-content">
+              <div class="showcase-card-heading">
+                <p class="project-type">EDUCATION</p>
+                <span class="project-status-badge" data-project-status></span>
+              </div>
+              <h2>GDSS Yandutse School System</h2>
+              <p class="showcase-description">A school management web application developed to support school administration workflows.</p>
+              <div class="tag-list" aria-label="Technologies">
+                <span class="tech-tag">Flask</span><span class="tech-tag">SQLAlchemy</span><span class="tech-tag">PostgreSQL</span><span class="tech-tag">HTML</span><span class="tech-tag">CSS</span><span class="tech-tag">JavaScript</span>
+              </div>
+              <details class="project-details">
+                <summary>View Details</summary>
+                <div class="project-details-content">
+                  <h3>Purpose</h3>
+                  <p>Support the day-to-day administration workflows of a school.</p>
+                  <h3>My contribution</h3>
+                  <p>Developing the school management web application and its administration-focused workflows.</p>
+                  <h3>Technical focus</h3>
+                  <p>Connecting school workflows to a relational data model while keeping the interface clear for everyday use.</p>
+                </div>
+              </details>
+              <div class="project-card-links" aria-label="Project links">
+                <a class="button button-small button-outline" data-project-link="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub <span aria-hidden="true">↗</span></a>
+                <a class="button button-small button-outline" data-project-link="demo" href="" target="_blank" rel="noopener noreferrer" hidden>Live Demo <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="showcase-card" id="rifco" data-project-id="rifco" data-category="organization-web">
+            <div class="project-showcase-image project-image-gold">
+              <img src="images/WhatsApp Image 2026-10-18 at 12.39.30 PM.jpeg" alt="Screenshot of the RIFCO website concept" loading="lazy" decoding="async" >
+             <!-- <span class="project-image-placeholder"><span class="image-placeholder-mark" aria-hidden="true">02</span><span>Screenshot coming soon</span></span> -->
+            </div>
+            <div class="showcase-card-content">
+              <div class="showcase-card-heading">
+                <p class="project-type">ORGANIZATION / WEB</p>
+                <span class="project-status-badge" data-project-status></span>
+              </div>
+              <h2>RIFCO</h2>
+              <p class="showcase-description">A website concept for Ringim Football Coaches Organization, designed around the organization's information and proposed chairman, coaches, and transfer portals.</p>
+              <div class="tag-list" aria-label="Technologies">
+                <span class="tech-tag">Python</span><span class="tech-tag">Flask</span><span class="tech-tag">SQL</span>
+              </div>
+              <details class="project-details">
+                <summary>View Details</summary>
+                <div class="project-details-content">
+                  <h3>Purpose</h3>
+                  <p>Present information about Ringim Football Coaches Organization and outline proposed portals for its chairman, coaches, and transfers.</p>
+                  <h3>My contribution</h3>
+                  <p>Developing the website concept and organizing its information around the proposed portal areas.</p>
+                  <h3>Technical focus</h3>
+                  <p>Keeping organization information easy to find while giving each proposed portal a clear place in the site.</p>
+                </div>
+              </details>
+              <div class="project-card-links" aria-label="Project links">
+                <a class="button button-small button-outline" data-project-link="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub <span aria-hidden="true">↗</span></a>
+                <a class="button button-small button-outline" data-project-link="demo" href="" target="_blank" rel="noopener noreferrer" hidden>Live Demo <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="showcase-card" id="task-manager" data-project-id="task-manager" data-category="productivity">
+            <div class="project-showcase-image project-image-sage">
+              <img src="images/Screenshot (30).png" alt="Screenshot of the Task Manager application" loading="lazy" decoding="async" >
+         
+            </div>
+            <div class="showcase-card-content">
+              <div class="showcase-card-heading">
+                <p class="project-type">PRODUCTIVITY</p>
+                <span class="project-status-badge" data-project-status></span>
+              </div>
+              <h2>Task Manager</h2>
+              <p class="showcase-description">A task management application designed to help users organize and track their tasks.</p>
+              <div class="tag-list" aria-label="Technologies">
+                <span class="tech-tag">HTML</span><span class="tech-tag">CSS</span><span class="tech-tag">JavaScript</span>
+              </div>
+              <details class="project-details">
+                <summary>View Details</summary>
+                <div class="project-details-content">
+                  <h3>Purpose</h3>
+                  <p>Help users organize tasks and keep track of their work.</p>
+                  <h3>My contribution</h3>
+                  <p>Building the task management application and the interface used to organize and track tasks.</p>
+                  <h3>Technical focus</h3>
+                  <p>Representing task states clearly and keeping common task interactions straightforward to use.</p>
+                </div>
+              </details>
+              <div class="project-card-links" aria-label="Project links">
+                <a class="button button-small button-outline" data-project-link="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub <span aria-hidden="true">↗</span></a>
+                <a class="button button-small button-outline" data-project-link="demo" href="" target="_blank" rel="noopener noreferrer" hidden>Live Demo <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="showcase-card" id="multi-school" data-project-id="multi-school" data-category="education">
+            <div class="project-showcase-image project-image-deep">
+              <img src="assets/images/multi-school-system.png" alt="Screenshot of the Multi-School Management System" loading="lazy" decoding="async" hidden>
+              <span class="project-image-placeholder"><span class="image-placeholder-mark" aria-hidden="true">04</span><span>Screenshot coming soon</span></span>
+            </div>
+            <div class="showcase-card-content">
+              <div class="showcase-card-heading">
+                <p class="project-type">EDUCATION</p>
+                <span class="project-status-badge" data-project-status></span>
+              </div>
+              <h2>Multi-School Management System</h2>
+              <p class="showcase-description">An education management system designed to support multiple schools, school-specific staff, departments, subjects, and student results.</p>
+              <div class="tag-list" aria-label="Technologies">
+                <span class="tech-tag">Flask</span><span class="tech-tag">SQLAlchemy</span><span class="tech-tag">PostgreSQL</span>
+              </div>
+              <details class="project-details">
+                <summary>View Details</summary>
+                <div class="project-details-content">
+                  <h3>Purpose</h3>
+                  <p>Support multiple schools and their school-specific staff, departments, subjects, and student results.</p>
+                  <h3>My contribution</h3>
+                  <p>Developing the system to bring these school management needs into one application.</p>
+                  <h3>Technical focus</h3>
+                  <p>Separating school-specific information and organizing relationships between staff, departments, subjects, and results as the system develops.</p>
+                </div>
+              </details>
+              <div class="project-card-links" aria-label="Project links">
+                <a class="button button-small button-outline" data-project-link="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub <span aria-hidden="true">↗</span></a>
+                <a class="button button-small button-outline" data-project-link="demo" href="" target="_blank" rel="noopener noreferrer" hidden>Live Demo <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="project-empty-state" id="project-empty-state" role="status" aria-live="polite" hidden>No projects match this category yet.</p>
+      </div>
+    </section>
+
+    <section class="contact-section section" aria-labelledby="projects-contact-title">
+      <div class="container contact-panel">
+        <div><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> LET'S CONNECT</p><h2 id="projects-contact-title">Let's make an idea <span>real.</span></h2><p>Have a question about a project or want to work together? Get in touch.</p></div>
+        <div class="contact-action"><a class="button button-gold" href="contact.html">Contact Me <span aria-hidden="true">↗</span></a><a class="contact-email" href="mailto:ismailaufiydt@gmail.com">ismailaufiydt@gmail.com</a></div>
+        <span class="contact-decoration" aria-hidden="true">IA</span>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand"><a class="brand brand-footer" href="index.html"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a><p>Software Engineering student building useful things for the web.</p></div>
+      <div class="footer-column"><h2>Explore</h2><a href="index.html#home">Home</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="projects.html" aria-current="page">Projects</a><a href="journey.html">Journey</a><a href="contact.html">Contact</a></div>
+      <div class="footer-column"><h2>Say hello</h2><a href="mailto:ismailaufiydt@gmail.com">ismailaufiydt@gmail.com</a><a data-contact-profile="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a><a data-contact-profile="linkedin" href="" target="_blank" rel="noopener noreferrer" hidden>LinkedIn ↗</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span data-current-year></span> Ismail Aufi. Made with care.</span><a href="#main">Back to top ↑</a></div>
+  </footer>
+</body>
+</html>
