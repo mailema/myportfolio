@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Contact | Ismail Aufi{% endblock %}
+{% block description %}Contact Ismail Aufi about software development opportunities, internships, projects, and collaboration.{% endblock %}
+{% block content %}
+<main id="main">
+    <section class="page-intro section container" aria-labelledby="contact-title">
+      <p class="eyebrow"><span class="eyebrow-line"></span> GET IN TOUCH</p>
+      <h1 id="contact-title">Let's <span>Connect</span></h1>
+      <p>Recruiters, potential clients, developers, and collaborators are welcome to reach out about internships, software projects, and other opportunities. I’d be glad to hear from you.</p>
+    </section>
+
+    <section class="section contact-hub-section" aria-label="Contact information and enquiry form">
+      <div class="container contact-hub-layout">
+        <div class="contact-info-column">
+          <div class="contact-info-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> CONTACT INFORMATION</p>
+            <h2>Choose how to <span>reach me.</span></h2>
+            <p>Email is the best way to get in touch. I’m based in Nigeria.</p>
+          </div>
+          <div class="contact-info-cards">
+            <article class="contact-info-card">
+              <span class="contact-info-icon" aria-hidden="true">@</span>
+              <div>
+                <h3>Email</h3>
+                <p>For enquiries and opportunities</p>
+                <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+              </div>
+            </article>
+            <article class="contact-info-card">
+              <span class="contact-info-icon contact-info-icon-text" aria-hidden="true">GH</span>
+              <div>
+                <h3>GitHub</h3>
+                <p>Project profile</p>
+                {% if contact_profiles.github.url %}<a class="contact-profile-link" href="{{ contact_profiles.github.url }}" target="_blank" rel="noopener noreferrer">Visit my GitHub profile <span aria-hidden="true">↗</span></a>{% else %}<span class="contact-profile-placeholder">Profile URL not set yet.</span>{% endif %}
+              </div>
+            </article>
+            <article class="contact-info-card">
+              <span class="contact-info-icon contact-info-icon-text" aria-hidden="true">in</span>
+              <div>
+                <h3>LinkedIn</h3>
+                <p>Professional profile</p>
+                {% if contact_profiles.linkedin.url %}<a class="contact-profile-link" href="{{ contact_profiles.linkedin.url }}" target="_blank" rel="noopener noreferrer">Visit my LinkedIn profile <span aria-hidden="true">↗</span></a>{% else %}<span class="contact-profile-placeholder">Profile URL not set yet.</span>{% endif %}
+              </div>
+            </article>
+          </div>
+          <p class="contact-location"><span aria-hidden="true">◎</span> Nigeria</p>
+        </div>
+
+        <section class="contact-form-card" aria-labelledby="contact-form-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> SEND AN ENQUIRY</p>
+          <h2 id="contact-form-title">Tell me about it.</h2>
+          <p class="contact-form-intro">Share a few details and I’ll be happy to learn more.</p>
+          <div class="contact-form-message contact-form-success" id="contact-success" role="status" aria-live="polite" hidden></div>
+          <div class="contact-form-message contact-form-error" id="contact-error" role="alert" aria-live="assertive" hidden></div>
+          <form id="contact-form" action="{{ url_for('contact') }}" method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="honeypot" aria-hidden="true"><label for="contact-website">Leave this field empty</label><input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <div class="contact-form-field">
+              <label for="contact-name">Full name <span aria-hidden="true">*</span></label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="contact-error">
+            </div>
+            <div class="contact-form-field">
+              <label for="contact-email">Email address <span aria-hidden="true">*</span></label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="contact-error">
+            </div>
+            <div class="contact-form-field">
+              <label for="contact-subject">Subject <span aria-hidden="true">*</span></label>
+              <input id="contact-subject" name="subject" type="text" maxlength="150" required aria-describedby="contact-error">
+            </div>
+            <div class="contact-form-field">
+              <label for="contact-message">Message <span aria-hidden="true">*</span></label>
+              <textarea id="contact-message" name="message" rows="5" maxlength="5000" required aria-describedby="contact-error"></textarea>
+            </div>
+            <button class="button button-primary contact-submit" type="submit">
+              <span data-submit-label>Send message</span><span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <p class="contact-privacy-notice">The information you provide will be used only to respond to your enquiry.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+{% endblock %}

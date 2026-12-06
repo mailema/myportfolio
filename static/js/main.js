@@ -1,101 +1,40 @@
-// Set project statuses here and add verified HTTPS repository/demo URLs when available.
-const projectConfiguration = {
-  "gdss-yandutse": {
-    status: "Completed",
-    github: "",
-    demo: "",
-  },
-  rifco: {
-    status: "Completed",
-    github: "",
-    demo: "",
-  },
-  "task-manager": {
-    status: "Completed",
-    github: "",
-    demo: "",
-  },
-  "multi-school": {
-    status: "In Progress",
-    github: "",
-    demo: "",
-  },
+const applyTheme = (theme) => {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = theme === "dark" ? "#102018" : "#123b2b";
+
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(theme === "dark"));
+    button.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
+    button.setAttribute("title", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
+  });
 };
 
-// Add verified HTTPS profile URLs here when they are available.
-const contactProfileConfiguration = {
-  github: "https://github.com/mailema",
-  linkedin: "",
-};
-
-document.querySelectorAll("[data-contact-profile]").forEach((link) => {
-  const profileUrl = contactProfileConfiguration[link.dataset.contactProfile];
-  if (!profileUrl) return;
-
-  let parsedUrl;
-  try {
-    parsedUrl = new URL(profileUrl);
-  } catch (error) {
-    console.error(`Invalid ${link.dataset.contactProfile} profile URL.`, error);
-    return;
-  }
-
-  if (parsedUrl.protocol !== "https:") {
-    console.error(`${link.dataset.contactProfile} profile links must use HTTPS.`);
-    return;
-  }
-
-  link.href = parsedUrl.href;
-  link.hidden = false;
-  link.setAttribute(
-    "aria-label",
-    `${link.dataset.contactProfile === "github" ? "GitHub" : "LinkedIn"} profile`,
-  );
-  const placeholder = document.querySelector(`[data-profile-placeholder="${link.dataset.contactProfile}"]`);
-  if (placeholder) placeholder.hidden = true;
-});
-
-document.querySelectorAll(".showcase-card[data-project-id]").forEach((card) => {
-  const project = projectConfiguration[card.dataset.projectId];
-  if (!project) return;
-
-  const status = card.querySelector("[data-project-status]");
-  if (status) {
-    status.textContent = project.status;
-    status.classList.add(project.status.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
-  }
-
-  card.querySelectorAll("[data-project-link]").forEach((link) => {
-    const projectUrl = project[link.dataset.projectLink];
-    if (!projectUrl) return;
-
-    let parsedUrl;
+document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(theme);
     try {
-      parsedUrl = new URL(projectUrl);
+      localStorage.setItem("theme", theme);
     } catch (error) {
-      console.error(`Invalid ${link.dataset.projectLink} URL for project "${card.dataset.projectId}".`, error);
-      return;
+      console.error("Could not save the selected color theme.", error);
     }
-
-    if (parsedUrl.protocol !== "https:") {
-      console.error(`Project links must use HTTPS: "${card.dataset.projectId}".`);
-      return;
-    }
-
-    link.href = parsedUrl.href;
-    link.hidden = false;
   });
 });
 
-document.querySelectorAll(".project-showcase-image img").forEach((image) => {
-  const showScreenshot = () => {
-    image.hidden = false;
-    const placeholder = image.parentElement?.querySelector(".project-image-placeholder");
-    if (placeholder) placeholder.hidden = true;
-  };
-
-  image.addEventListener("load", showScreenshot);
-  if (image.complete && image.naturalWidth > 0) showScreenshot();
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+systemTheme.addEventListener("change", (event) => {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem("theme");
+  } catch (error) {
+    console.error("Could not read the saved color theme.", error);
+  }
+  if (savedTheme !== "light" && savedTheme !== "dark") {
+    applyTheme(event.matches ? "dark" : "light");
+  }
 });
 
 const projectFilters = document.querySelectorAll("[data-project-filter]");
@@ -127,32 +66,13 @@ if (projectFilters.length > 0 && projectCards.length > 0 && projectEmptyState) {
 
 const contactForm = document.querySelector("#contact-form");
 if (contactForm instanceof HTMLFormElement) {
-  // Configure an HTTPS backend endpoint that accepts JSON and returns 2xx only after delivery.
-  const contactFormEndpoint = "";
   const errorMessage = document.querySelector("#contact-error");
   const successMessage = document.querySelector("#contact-success");
-  const setupNote = document.querySelector("[data-form-setup-note]");
   const submitButton = contactForm.querySelector('button[type="submit"]');
   const submitLabel = contactForm.querySelector("[data-submit-label]");
   const emailInput = contactForm.elements.namedItem("email");
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let isSubmitting = false;
-  let configuredEndpoint = "";
-  let endpointConfigurationError = false;
-
-  if (contactFormEndpoint) {
-    try {
-      const endpoint = new URL(contactFormEndpoint);
-      if (endpoint.protocol !== "https:") {
-        throw new Error("The configured contact form endpoint must use HTTPS.");
-      }
-      configuredEndpoint = endpoint.href;
-      if (setupNote instanceof HTMLElement) setupNote.hidden = true;
-    } catch (error) {
-      endpointConfigurationError = true;
-      console.error("The configured contact form endpoint must be a valid HTTPS URL.", error);
-    }
-  }
 
   const hideFormMessages = () => {
     if (errorMessage instanceof HTMLElement) errorMessage.hidden = true;
@@ -176,7 +96,7 @@ if (contactForm instanceof HTMLFormElement) {
     if (isSubmitting) return;
     hideFormMessages();
 
-    contactForm.querySelectorAll("input, textarea").forEach((field) => {
+    contactForm.querySelectorAll("input:not([type='hidden']), textarea").forEach((field) => {
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
         field.value = field.value.trim();
         field.removeAttribute("aria-invalid");
@@ -207,31 +127,25 @@ if (contactForm instanceof HTMLFormElement) {
       return;
     }
 
-    if (!configuredEndpoint) {
-      if (errorMessage instanceof HTMLElement) {
-        errorMessage.textContent = endpointConfigurationError
-          ? "The contact form is temporarily unavailable. Please email ismailaufiydt@gmail.com directly."
-          : "This form is not connected to an email service yet. Please email ismailaufiydt@gmail.com directly.";
-        errorMessage.hidden = false;
-      }
-      return;
-    }
-
     isSubmitting = true;
     if (submitButton instanceof HTMLButtonElement) submitButton.disabled = true;
     if (submitLabel instanceof HTMLElement) submitLabel.textContent = "Sending...";
 
     try {
-      const response = await fetch(configuredEndpoint, {
+      const formData = new FormData(contactForm);
+      const response = await fetch(contactForm.action, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(contactForm))),
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": String(formData.get("csrf_token") || ""),
+        },
+        body: JSON.stringify(Object.fromEntries(formData)),
       });
+      const result = await response.json();
 
-      if (!response.ok) {
-        console.error(`Contact form endpoint returned HTTP ${response.status}.`);
+      if (!response.ok || !result.ok) {
         if (errorMessage instanceof HTMLElement) {
-          errorMessage.textContent = "Your message could not be sent right now. Please try again or email me directly.";
+          errorMessage.textContent = result.error || "Your message could not be sent right now. Please try again or email me directly.";
           errorMessage.hidden = false;
         }
         return;
@@ -276,9 +190,7 @@ if (menuToggle && navigationMenu) {
   });
 
   navigationMenu.addEventListener("click", (event) => {
-    if (event.target instanceof HTMLAnchorElement) {
-      closeMenu();
-    }
+    if (event.target instanceof HTMLAnchorElement) closeMenu();
   });
 
   document.addEventListener("keydown", (event) => {
@@ -293,15 +205,15 @@ document.querySelectorAll("[data-current-year]").forEach((element) => {
   element.textContent = String(new Date().getFullYear());
 });
 
-const profilePhoto = document.querySelector(".profile-photo");
-if (profilePhoto instanceof HTMLImageElement) {
+document.querySelectorAll(".profile-photo").forEach((profilePhoto) => {
+  if (!(profilePhoto instanceof HTMLImageElement)) return;
   profilePhoto.addEventListener("load", () => {
     profilePhoto.hidden = false;
   });
   profilePhoto.addEventListener("error", () => {
     profilePhoto.hidden = true;
   });
-  if (profilePhoto.complete && profilePhoto.naturalWidth > 0) {
-    profilePhoto.hidden = false;
-  }
-}
+  if (profilePhoto.complete && profilePhoto.naturalWidth > 0) profilePhoto.hidden = false;
+});
+
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");

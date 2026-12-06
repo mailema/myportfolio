@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}My Projects | Ismail Aufi{% endblock %}
+{% block description %}Explore web applications and systems built or in development by Ismail Aufi.{% endblock %}
+{% block content %}
+<main id="main">
+    <section class="page-intro section container" aria-labelledby="projects-title">
+      <p class="eyebrow"><span class="eyebrow-line"></span> SELECTED WORK</p>
+      <h1 id="projects-title">My <span>Projects</span></h1>
+      <p>A selection of applications and systems I've built or am developing while growing as a software developer.</p>
+    </section>
+
+    <section class="project-showcase-section section" aria-label="Project showcase">
+      <div class="container">
+        <div class="project-filters" role="group" aria-label="Filter projects by category">
+          <button class="project-filter is-active" type="button" data-project-filter="all" aria-pressed="true">All</button>
+          <button class="project-filter" type="button" data-project-filter="education" aria-pressed="false">Education</button>
+          <button class="project-filter" type="button" data-project-filter="productivity" aria-pressed="false">Productivity</button>
+          <button class="project-filter" type="button" data-project-filter="organization-web" aria-pressed="false">Organization/Web</button>
+        </div>
+        <div class="project-showcase-grid" id="project-grid">
+          {% for project in projects %}
+          <article class="showcase-card" id="{{ project.id }}" data-project-id="{{ project.id }}" data-category="{{ project.category }}">
+            <div class="project-showcase-image project-image-{{ project.image_theme }}">
+              {% if project.image_available %}<img src="{{ url_for('static', filename='images/' ~ project.image) }}" alt="{{ project.image_alt }}" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy" decoding="async">{% else %}<span class="project-image-placeholder"><span class="image-placeholder-mark" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span><span>Screenshot coming soon</span></span>{% endif %}
+            </div>
+            <div class="showcase-card-content">
+              <div class="showcase-card-heading"><p class="project-type">{{ project.category_label }}</p><span class="project-status-badge {{ project.status_class }}">{{ project.status }}</span></div>
+              <h2>{{ project.title }}</h2><p class="showcase-description">{{ project.description }}</p>
+              <div class="tag-list" aria-label="Technologies">{% for technology in project.technologies %}<span class="tech-tag">{{ technology }}</span>{% endfor %}</div>
+              <details class="project-details"><summary>View Details</summary><div class="project-details-content"><h3>Purpose</h3><p>{{ project.purpose }}</p><h3>My contribution</h3><p>{{ project.contribution }}</p><h3>Technical focus</h3><p>{{ project.technical_focus }}</p></div></details>
+              <div class="project-card-links" aria-label="Project links">
+                {% if project.github_url %}<a class="button button-small button-outline" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>{% endif %}
+                {% if project.demo_url %}<a class="button button-small button-outline" href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer">Live Demo <span aria-hidden="true">&#8599;</span></a>{% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        <p class="project-empty-state" id="project-empty-state" role="status" aria-live="polite" hidden>No projects match this category yet.</p>
+      </div>
+    </section>
+
+    <section class="contact-section section" aria-labelledby="projects-contact-title">
+      <div class="container contact-panel">
+        <div><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> LET'S CONNECT</p><h2 id="projects-contact-title">Let's make an idea <span>real.</span></h2><p>Have a question about a project or want to work together? Get in touch.</p></div>
+        <div class="contact-action"><a class="button button-gold" href="{{ url_for('contact') }}">Contact Me <span aria-hidden="true">↗</span></a><a class="contact-email" href="mailto:{{ contact_email }}">{{ contact_email }}</a></div>
+        <span class="contact-decoration" aria-hidden="true">IA</span>
+      </div>
+    </section>
+  </main>
+{% endblock %}

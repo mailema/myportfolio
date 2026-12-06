@@ -1,43 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123b2b">
-  <meta name="description" content="Learn about Ismail Aufi, a Software Engineering student at Bayero University Kano interested in backend development and useful business applications.">
-  <meta name="author" content="Ismail Aufi">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ismail Aufi">
-  <meta property="og:title" content="About Me | Ismail Aufi">
-  <meta property="og:description" content="Learn about Ismail Aufi, a Software Engineering student at Bayero University Kano interested in backend development and useful business applications.">
-  <title>About Me | Ismail Aufi</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <nav class="navigation container" aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="Ismail Aufi home"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open navigation menu">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="navigation-menu" id="primary-menu">
-        <a class="nav-link" href="index.html#home">Home</a>
-        <a class="nav-link active" href="about.html" aria-current="page">About</a>
-        <a class="nav-link" href="skills.html">Skills</a>
-        <a class="nav-link" href="projects.html">Projects</a>
-        <a class="nav-link" href="journey.html">Journey</a>
-        <a class="nav-link" href="contact.html">Contact</a>
-        <span class="button button-small button-outline nav-cv nav-cv-pending" aria-disabled="true">CV coming soon</span>
-      </div>
-    </nav>
-  </header>
-
-  <main id="main">
+{% extends 'base.html' %}
+{% block title %}About Me | Ismail Aufi{% endblock %}
+{% block description %}Learn about Ismail Aufi, a Software Engineering student at Bayero University Kano interested in backend development and useful business applications.{% endblock %}
+{% block content %}
+<main id="main">
     <section class="page-intro section container" aria-labelledby="about-title">
       <p class="eyebrow"><span class="eyebrow-line"></span> A LITTLE ABOUT ME</p>
       <h1 id="about-title">About <span>Me</span></h1>
@@ -62,7 +27,7 @@
         <figure class="about-photo-card">
           <div class="about-photo-frame">
             <div class="about-photo-fallback" aria-hidden="true">IA</div>
-            <img class="profile-photo" src="images\file_00000000bc4c72438e3e4fb6887ca04e.png" alt="Portrait of Ismail Aufi" hidden>
+            <img class="profile-photo" src="{{ url_for('static', filename='images/profile-about.jpg') }}" alt="Portrait of Ismail Aufi" width="1000" height="856" loading="lazy" decoding="async">
           </div>
           <figcaption>Ismail Aufi <span>Software Engineering student</span></figcaption>
         </figure>
@@ -153,39 +118,10 @@
           <p>Explore what I’m building or get in touch to start a conversation.</p>
         </div>
         <div class="about-cta-actions">
-          <a class="button button-primary" href="projects.html">View My Projects <span aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="contact.html">Contact Me <span aria-hidden="true">→</span></a>
+          <a class="button button-primary" href="{{ url_for('projects') }}">View My Projects <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href="{{ url_for('contact') }}">Contact Me <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-main">
-      <div class="footer-brand">
-        <a class="brand brand-footer" href="index.html"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
-        <p>Software Engineering student building useful things for the web.</p>
-      </div>
-      <div class="footer-column">
-        <h2>Explore</h2>
-        <a href="index.html#home">Home</a>
-        <a href="about.html" aria-current="page">About</a>
-        <a href="skills.html">Skills</a>
-        <a href="projects.html">Projects</a>
-        <a href="journey.html">Journey</a>
-        <a href="contact.html">Contact</a>
-      </div>
-      <div class="footer-column">
-        <h2>Say hello</h2>
-        <a href="mailto:ismailaufiydt@gmail.com">ismailaufiydt@gmail.com</a>
-        <a data-contact-profile="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
-        <a data-contact-profile="linkedin" href="" target="_blank" rel="noopener noreferrer" hidden>LinkedIn ↗</a>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <span>© <span data-current-year></span> Ismail Aufi. Made with care.</span>
-      <a href="#main">Back to top ↑</a>
-    </div>
-  </footer>
-</body>
-</html>
+{% endblock %}

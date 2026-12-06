@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Contact Messages | Ismail Aufi{% endblock %}
+{% block description %}Private contact messages.{% endblock %}
+{% block content %}
+<main id="main" class="container admin-page">
+  <p class="eyebrow"><span class="eyebrow-line"></span> PRIVATE ADMIN</p>
+  <h1 class="about-section-title">Contact messages</h1>
+  {% if messages %}
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th scope="col">Received</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Subject</th><th scope="col">Message</th></tr></thead>
+      <tbody>
+        {% for message in messages %}
+        <tr><td>{{ message.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td><td>{{ message.name }}</td><td><a href="mailto:{{ message.email }}">{{ message.email }}</a></td><td>{{ message.subject }}</td><td>{{ message.message }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No messages have been received yet.</p>
+  {% endif %}
+</main>
+{% endblock %}

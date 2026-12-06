@@ -1,43 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123b2b">
-  <meta name="description" content="Follow Ismail Aufi's education, self-directed learning, personal projects, and future direction in software development.">
-  <meta name="author" content="Ismail Aufi">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ismail Aufi">
-  <meta property="og:title" content="My Journey | Ismail Aufi">
-  <meta property="og:description" content="Follow Ismail Aufi's education, self-directed learning, personal projects, and future direction in software development.">
-  <title>My Journey | Ismail Aufi</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <nav class="navigation container" aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="Ismail Aufi home"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open navigation menu">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="navigation-menu" id="primary-menu">
-        <a class="nav-link" href="index.html#home">Home</a>
-        <a class="nav-link" href="about.html">About</a>
-        <a class="nav-link" href="skills.html">Skills</a>
-        <a class="nav-link" href="projects.html">Projects</a>
-        <a class="nav-link active" href="journey.html" aria-current="page">Journey</a>
-        <a class="nav-link" href="contact.html">Contact</a>
-        <span class="button button-small button-outline nav-cv nav-cv-pending" aria-disabled="true">CV coming soon</span>
-      </div>
-    </nav>
-  </header>
-
-  <main id="main">
+{% extends 'base.html' %}
+{% block title %}My Journey | Ismail Aufi{% endblock %}
+{% block description %}Follow Ismail Aufi's education, self-directed learning, personal projects, and future direction in software development.{% endblock %}
+{% block content %}
+<main id="main">
     <section class="page-intro section container" aria-labelledby="journey-title">
       <p class="eyebrow"><span class="eyebrow-line"></span> LEARNING BY BUILDING</p>
       <h1 id="journey-title">My <span>Journey</span></h1>
@@ -117,7 +82,7 @@
                 <span class="journey-project-status journey-project-completed">Completed</span>
               </div>
               <p>A school management web application developed to support school administration workflows.</p>
-              <a class="project-link" href="projects.html#gdss-yandutse">View project details <span aria-hidden="true">↗</span></a>
+              <a class="project-link" href="{{ url_for('projects') }}#gdss-yandutse">View project details <span aria-hidden="true">↗</span></a>
             </article>
           </li>
 
@@ -131,7 +96,7 @@
                 <span class="journey-project-status">Completed</span>
               </div>
               <p>A website concept for Ringim Football Coaches Organization, with information and proposed chairman, coaches, and transfer portals.</p>
-              <a class="project-link" href="projects.html#rifco">View project details <span aria-hidden="true">↗</span></a>
+              <a class="project-link" href="{{ url_for('projects') }}#rifco">View project details <span aria-hidden="true">↗</span></a>
             </article>
           </li>
 
@@ -145,7 +110,7 @@
                 <span class="journey-project-status">Completed</span>
               </div>
               <p>A task management application designed to help users organize and track their tasks.</p>
-              <a class="project-link" href="projects.html#task-manager">View project details <span aria-hidden="true">↗</span></a>
+              <a class="project-link" href="{{ url_for('projects') }}#task-manager">View project details <span aria-hidden="true">↗</span></a>
             </article>
           </li>
 
@@ -159,7 +124,7 @@
                 <span class="journey-project-status journey-project-in-progress">In Progress</span>
               </div>
               <p>An education management system designed for multiple schools, school-specific staff, departments, subjects, and student results.</p>
-              <a class="project-link" href="projects.html#multi-school">View project details <span aria-hidden="true">↗</span></a>
+              <a class="project-link" href="{{ url_for('projects') }}#multi-school">View project details <span aria-hidden="true">↗</span></a>
             </article>
           </li>
 
@@ -205,36 +170,10 @@
           <p>See what I’m working on or get in touch about an opportunity to learn and contribute.</p>
         </div>
         <div class="skills-cta-actions">
-          <a class="button button-primary" href="projects.html">View My Projects <span aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="contact.html">Contact Me <span aria-hidden="true">→</span></a>
+          <a class="button button-primary" href="{{ url_for('projects') }}">View My Projects <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href="{{ url_for('contact') }}">Contact Me <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-main">
-      <div class="footer-brand"><a class="brand brand-footer" href="index.html"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a><p>Software Engineering student building useful things for the web.</p></div>
-      <div class="footer-column">
-        <h2>Explore</h2>
-        <a href="index.html#home">Home</a>
-        <a href="about.html">About</a>
-        <a href="skills.html">Skills</a>
-        <a href="projects.html">Projects</a>
-        <a href="journey.html" aria-current="page">Journey</a>
-        <a href="contact.html">Contact</a>
-      </div>
-      <div class="footer-column">
-        <h2>Say hello</h2>
-        <a href="mailto:ismailaufiydt@gmail.com">ismailaufiydt@gmail.com</a>
-        <a data-contact-profile="github" href="" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
-        <a data-contact-profile="linkedin" href="" target="_blank" rel="noopener noreferrer" hidden>LinkedIn ↗</a>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <span>© <span data-current-year></span> Ismail Aufi. Made with care.</span>
-      <a href="#main">Back to top ↑</a>
-    </div>
-  </footer>
-</body>
-</html>
+{% endblock %}

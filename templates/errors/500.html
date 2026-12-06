@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Server Error | Ismail Aufi{% endblock %}
+{% block description %}Something went wrong while loading this page.{% endblock %}
+{% block content %}
+<main id="main" class="container error-page">
+  <p class="eyebrow"><span class="eyebrow-line"></span> 500 ERROR</p>
+  <h1>Something went wrong.</h1>
+  <p>Please try again in a little while.</p>
+  <a class="button button-primary" href="{{ url_for('home') }}">Back to Home <span aria-hidden="true">→</span></a>
+</main>
+{% endblock %}

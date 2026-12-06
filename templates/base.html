@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b2b">
+  <meta name="description" content="{% block description %}Ismail Aufi is a Software Engineering student at Bayero University Kano.{% endblock %}">
+  <meta name="author" content="Ismail Aufi">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ismail Aufi">
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ self.description() }}{% endblock %}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <title>{% block title %}Ismail Aufi | Software Developer{% endblock %}</title>
+  <script>
+    (() => {
+      let theme;
+      try {
+        theme = localStorage.getItem("theme");
+      } catch (error) {
+        theme = null;
+      }
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = theme === "dark" ? "#102018" : "#123b2b";
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="navigation container" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="Ismail Aufi home"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
+      <div class="header-actions">
+        <button class="theme-toggle theme-toggle-desktop" type="button" data-theme-toggle aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"></path></svg>
+        </button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <div class="navigation-menu" id="primary-menu">
+        {% set navigation = [
+          ('home', 'Home'), ('about', 'About'), ('skills', 'Skills'),
+          ('projects', 'Projects'), ('journey', 'Journey'), ('contact', 'Contact')
+        ] %}
+        {% for endpoint, label in navigation %}
+        <a class="nav-link{% if request.endpoint == endpoint %} active{% endif %}" href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        <span class="button button-small button-outline nav-cv nav-cv-pending" aria-disabled="true">CV coming soon</span>
+        <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <span>Toggle theme</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="{{ url_for('home') }}"><span class="brand-mark">IA</span><span>Ismail Aufi<span class="brand-period">.</span></span></a>
+        <p>Software Engineering student building useful things for the web.</p>
+      </div>
+      <div class="footer-column">
+        <h2>Explore</h2>
+        <a href="{{ url_for('home') }}#home">Home</a>
+        <a href="{{ url_for('about') }}">About</a>
+        <a href="{{ url_for('skills') }}">Skills</a>
+        <a href="{{ url_for('projects') }}">Projects</a>
+        <a href="{{ url_for('journey') }}">Journey</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+      </div>
+      <div class="footer-column">
+        <h2>Say hello</h2>
+        <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+        {% for key, profile in contact_profiles.items() %}
+          {% if profile.url %}
+          <a href="{{ profile.url }}" target="_blank" rel="noopener noreferrer">{{ profile.label }} ↗</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span data-current-year></span> Ismail Aufi. Made with care.</span>
+      <a href="#main">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
