@@ -1,6 +1,6 @@
 # Ismail Aufi Portfolio
 
-A Flask application for the portfolio, with shared Jinja templates, project data, a persistent contact-message store, and light/dark themes.
+A Flask application for the portfolio, with shared Jinja templates, project data, an optional contact-message database, and light/dark themes.
 
 ## Run locally on Windows
 
@@ -11,6 +11,7 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
+New-Item -ItemType Directory -Force instance
 ```
 
 Edit `.env` before running:
@@ -31,9 +32,9 @@ Alternatively, run `python app.py`. Open `http://127.0.0.1:5000`.
 
 ## Contact form
 
-The form submits JSON to `POST /contact`. It includes a Flask-WTF CSRF token and a honeypot field; the endpoint also limits submissions to five per IP address per hour. Valid messages are committed to SQLite before SMTP delivery is attempted, so SMTP errors do not discard them. If delivery fails, the form reports the error and the saved message remains available in the admin view.
+The form submits JSON to `POST /contact`. It includes a Flask-WTF CSRF token and a honeypot field; the endpoint also limits submissions to five per IP address per hour. When `DATABASE_URL` is configured, valid messages are stored before SMTP delivery is attempted, so SMTP errors do not discard them. Without a database URL the form sends email only. If delivery fails, the form reports the error; a database-backed message remains available in the admin view.
 
-Visit `/admin/messages` and enter the `ADMIN_PASSWORD` when prompted to view saved messages. Configure SMTP before treating the form as a live email channel. Use the Flask development server only for local testing.
+Visit `/admin/messages` and enter the `ADMIN_PASSWORD` when prompted to view saved messages. The admin view requires `DATABASE_URL` and `ADMIN_PASSWORD`. Configure SMTP before treating the form as a live email channel. Use the Flask development server only for local testing.
 
 To check validation without sending an email, submit an invalid or overlong field and confirm the endpoint returns HTTP 400 with `{ "ok": false, "error": "..." }`. To check successful storage and delivery, configure working SMTP credentials, send the form once, confirm the success message, and verify the message in the inbox and at `/admin/messages`. To test the failure-safe storage path, temporarily use an invalid SMTP host, submit a valid form, confirm the server returns HTTP 500, and confirm the submitted message is still listed in the admin view. Restore the valid SMTP host afterward.
 
@@ -45,7 +46,20 @@ The first visit follows the operating system color preference. Use the sun/moon 
 
 ## Deployment
 
-Set all required environment variables (`SECRET_KEY`, SMTP settings, `MAIL_RECIPIENT`, `ADMIN_PASSWORD`, and `DATABASE_URL`) in the hosting provider's environment settings. Never commit `.env` or SMTP credentials.
+Set `SECRET_KEY` and the SMTP settings (`MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_RECIPIENT`) in the hosting provider's environment settings to enable secure contact-form email delivery. Set a long, random `SECRET_KEY`; without it, CSRF tokens may not work across serverless instances. Never commit `.env` or SMTP credentials.
+
+`DATABASE_URL` is optional. When unset, the contact form uses email only and the admin messages page is unavailable. For durable message storage on a serverless host, configure a hosted PostgreSQL URL (Neon or Supabase); the app creates the message table on the first contact submission or admin request. Do not configure SQLite on Vercel because its function filesystem is ephemeral/read-only. `ADMIN_PASSWORD` is optional unless you enable the admin view. `RATELIMIT_STORAGE_URI` can point to shared Redis-compatible storage; otherwise limits are held in process memory.
+
+### Vercel
+
+Vercel auto-detects the top-level Flask `app` in `app.py`; no `vercel.json` is needed. The Vercel Python runtime serves files from `public/`, so the deployable CSS, JavaScript, and images are mirrored there; keep those copies in sync with the lowercase `static/` source assets. `templates/`, `static/`, and `public/` must remain committed with their exact lowercase names.
+
+Import the repository into Vercel with the project root as the Root Directory. Add these environment variables in **Project Settings → Environment Variables**:
+
+- Required for the contact form: `SECRET_KEY`, `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_RECIPIENT`.
+- Optional: `DATABASE_URL` for hosted PostgreSQL message storage; `ADMIN_PASSWORD` to enable `/admin/messages`; `RATELIMIT_STORAGE_URI` for shared rate-limit storage.
+
+Redeploy after adding or changing environment variables. If SMTP settings are missing or invalid, the site still loads and the contact endpoint returns a clear configuration error. If `DATABASE_URL` is omitted, no local database file or instance directory is created and contact messages are email-only.
 
 ### Render
 

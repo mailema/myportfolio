@@ -31,7 +31,6 @@ limiter = Limiter(
     storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
 )
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-INSTANCE_PATH = Path(__file__).resolve().parent / "instance"
 
 
 class ContactMessage(db.Model):
@@ -44,16 +43,26 @@ class ContactMessage(db.Model):
 
 
 def create_app(test_config=None):
-    INSTANCE_PATH.mkdir(exist_ok=True)
-    app = Flask(__name__, instance_path=str(INSTANCE_PATH))
+    app = Flask(__name__, static_folder="public", static_url_path="")
     app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
-    default_database = f"sqlite:///{(INSTANCE_PATH / 'contact_messages.db').as_posix()}"
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    secret_key = os.getenv("SECRET_KEY", "").strip()
+    try:
+        mail_port = int(os.getenv("MAIL_PORT", "587"))
+    except ValueError:
+        mail_port = 0
     app.config.from_mapping(
-        SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
-        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL", default_database),
+        SECRET_KEY=secret_key or secrets.token_hex(32),
+        SECRET_KEY_CONFIGURED=bool(secret_key),
+        DATABASE_ENABLED=bool(database_url),
+        SQLALCHEMY_DATABASE_URI=database_url or "sqlite://",
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         MAIL_SERVER=os.getenv("MAIL_SERVER", ""),
-        MAIL_PORT=int(os.getenv("MAIL_PORT", "587")),
+        MAIL_PORT=mail_port,
         MAIL_USERNAME=os.getenv("MAIL_USERNAME", ""),
         MAIL_PASSWORD=os.getenv("MAIL_PASSWORD", ""),
         MAIL_USE_TLS=os.getenv("MAIL_USE_TLS", "true").lower() == "true",
@@ -62,16 +71,17 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
-    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgres://"):
-        app.config["SQLALCHEMY_DATABASE_URI"] = app.config["SQLALCHEMY_DATABASE_URI"].replace(
-            "postgres://", "postgresql://", 1
-        )
+        if "SECRET_KEY_CONFIGURED" not in test_config and "SECRET_KEY" in test_config:
+            app.config["SECRET_KEY_CONFIGURED"] = bool(test_config["SECRET_KEY"])
+        if "DATABASE_ENABLED" not in test_config and "SQLALCHEMY_DATABASE_URI" in test_config:
+            app.config["DATABASE_ENABLED"] = True
+
+    if not app.config["SECRET_KEY_CONFIGURED"]:
+        app.logger.warning("SECRET_KEY is unset; configure it for stable CSRF protection across serverless instances.")
 
     db.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
-    with app.app_context():
-        db.create_all()
 
     @app.context_processor
     def inject_shared_data():
@@ -133,24 +143,37 @@ def create_app(test_config=None):
             return jsonify(ok=False, error="Enter an email address in a valid format."), 400
 
         saved_message = ContactMessage(**values)
-        try:
-            db.session.add(saved_message)
-            db.session.commit()
-        except SQLAlchemyError:
-            db.session.rollback()
-            app.logger.exception("Could not save an incoming contact message.")
-            return jsonify(ok=False, error="Your message could not be saved. Please try again later."), 500
+        if app.config["DATABASE_ENABLED"]:
+            try:
+                db.create_all()
+                db.session.add(saved_message)
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                app.logger.exception("Could not save an incoming contact message.")
+                return jsonify(ok=False, error="Your message could not be saved. Please try again later."), 500
+
+        missing_mail_settings = [
+            setting
+            for setting, value in (
+                ("MAIL_SERVER", app.config["MAIL_SERVER"]),
+                ("MAIL_USERNAME", app.config["MAIL_USERNAME"]),
+                ("MAIL_PASSWORD", app.config["MAIL_PASSWORD"]),
+                ("MAIL_RECIPIENT", app.config["MAIL_RECIPIENT"]),
+            )
+            if not value
+        ]
+        if not 1 <= app.config["MAIL_PORT"] <= 65535:
+            missing_mail_settings.append("MAIL_PORT")
+        if missing_mail_settings:
+            app.logger.error("Contact email is unavailable; configure: %s", ", ".join(missing_mail_settings))
+            if app.config["DATABASE_ENABLED"]:
+                error = "Your message was saved, but email is not configured. Set the SMTP environment variables."
+            else:
+                error = "Contact email is not configured. Set the SMTP environment variables and try again."
+            return jsonify(ok=False, error=error), 503
 
         try:
-            if not all(
-                (
-                    app.config["MAIL_SERVER"],
-                    app.config["MAIL_USERNAME"],
-                    app.config["MAIL_PASSWORD"],
-                    app.config["MAIL_RECIPIENT"],
-                )
-            ):
-                raise RuntimeError("SMTP settings are incomplete.")
             email = EmailMessage()
             email["Subject"] = f"Portfolio enquiry: {saved_message.subject}"
             email["From"] = app.config["MAIL_USERNAME"]
@@ -177,8 +200,13 @@ def create_app(test_config=None):
                     smtp.login(app.config["MAIL_USERNAME"], app.config["MAIL_PASSWORD"])
                     smtp.send_message(email)
         except (smtplib.SMTPException, RuntimeError, OSError):
-            app.logger.exception("Contact message %s was saved, but email delivery failed.", saved_message.id)
-            return jsonify(ok=False, error="Your message was saved, but email delivery failed. Please try again later."), 500
+            if app.config["DATABASE_ENABLED"]:
+                app.logger.exception("Contact message %s was saved, but email delivery failed.", saved_message.id)
+                error = "Your message was saved, but email delivery failed. Please try again later."
+            else:
+                app.logger.exception("Contact email delivery failed; no database is configured.")
+                error = "Email delivery failed and no database is configured to save your message. Please try again later."
+            return jsonify(ok=False, error=error), 500
 
         return jsonify(ok=True, error="")
 
@@ -202,6 +230,9 @@ def create_app(test_config=None):
     @app.get("/admin/messages")
     @require_admin
     def admin_messages():
+        if not app.config["DATABASE_ENABLED"]:
+            return render_template("errors/500.html"), 503
+        db.create_all()
         messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).all()
         return render_template("admin/messages.html", messages=messages)
 
@@ -228,6 +259,8 @@ def create_app(test_config=None):
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(error):
+        if not app.config["SECRET_KEY_CONFIGURED"]:
+            return jsonify(ok=False, error="Contact form security is not configured. Set SECRET_KEY in the deployment environment."), 503
         return jsonify(ok=False, error="Your session expired. Reload the page and try again."), 400
 
     @app.errorhandler(429)
