@@ -20,7 +20,7 @@ Edit `.env` before running:
 - Set `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, and `MAIL_PASSWORD` to SMTP credentials. For Gmail, use an app password rather than an account password.
 - Keep `MAIL_RECIPIENT=ismailaufiydt@gmail.com`, or change it to another inbox.
 - Set a unique `ADMIN_PASSWORD`.
-- `DATABASE_URL=sqlite:///contact_messages.db` stores messages in `instance/contact_messages.db`. The `instance` directory is ignored by Git.
+- `DATABASE_URL=sqlite:///contact_messages.db` stores messages in `instance/contact_messages.db`. On Vercel, the default SQLite database is placed under `/tmp/instance` and is temporary; use PostgreSQL for durable storage.
 
 Start the application:
 
@@ -32,9 +32,9 @@ Alternatively, run `python app.py`. Open `http://127.0.0.1:5000`.
 
 ## Contact form
 
-The form submits JSON to `POST /contact`. It includes a Flask-WTF CSRF token and a honeypot field; the endpoint also limits submissions to five per IP address per hour. When `DATABASE_URL` is configured, valid messages are stored before SMTP delivery is attempted, so SMTP errors do not discard them. Without a database URL the form sends email only. If delivery fails, the form reports the error; a database-backed message remains available in the admin view.
+The form submits JSON to `POST /contact`. It includes a Flask-WTF CSRF token and a honeypot field; the endpoint also limits submissions to five per IP address per hour. The default database is SQLite under `instance/` locally and `/tmp/instance/` on Vercel. When database storage fails, the app still attempts email delivery and reports a warning if the email succeeds. If SMTP fails too, the endpoint returns a clear gateway error. Use PostgreSQL through `DATABASE_URL` for durable Vercel storage.
 
-Visit `/admin/messages` and enter the `ADMIN_PASSWORD` when prompted to view saved messages. The admin view requires `DATABASE_URL` and `ADMIN_PASSWORD`. Configure SMTP before treating the form as a live email channel. Use the Flask development server only for local testing.
+Visit `/admin/messages` and enter the `ADMIN_PASSWORD` when prompted to view saved messages. The admin view requires `ADMIN_PASSWORD`. Configure SMTP before treating the form as a live email channel. Use the Flask development server only for local testing.
 
 To check validation without sending an email, submit an invalid or overlong field and confirm the endpoint returns HTTP 400 with `{ "ok": false, "error": "..." }`. To check successful storage and delivery, configure working SMTP credentials, send the form once, confirm the success message, and verify the message in the inbox and at `/admin/messages`. To test the failure-safe storage path, temporarily use an invalid SMTP host, submit a valid form, confirm the server returns HTTP 500, and confirm the submitted message is still listed in the admin view. Restore the valid SMTP host afterward.
 
@@ -48,7 +48,7 @@ The first visit follows the operating system color preference. Use the sun/moon 
 
 Set `SECRET_KEY` and the SMTP settings (`MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_RECIPIENT`) in the hosting provider's environment settings to enable secure contact-form email delivery. Set a long, random `SECRET_KEY`; without it, CSRF tokens may not work across serverless instances. Never commit `.env` or SMTP credentials.
 
-`DATABASE_URL` is optional. When unset, the contact form uses email only and the admin messages page is unavailable. For durable message storage on a serverless host, configure a hosted PostgreSQL URL (Neon or Supabase); the app creates the message table on the first contact submission or admin request. Do not configure SQLite on Vercel because its function filesystem is ephemeral/read-only. `ADMIN_PASSWORD` is optional unless you enable the admin view. `RATELIMIT_STORAGE_URI` can point to shared Redis-compatible storage; otherwise limits are held in process memory.
+`DATABASE_URL` is optional. When unset, the app uses SQLite under `instance/` locally and `/tmp/instance/` on Vercel. Vercel's `/tmp` storage is ephemeral, so configure a hosted PostgreSQL URL (Neon or Supabase) for durable message storage. The app creates the message table on the first contact submission or admin request. `ADMIN_PASSWORD` is optional unless you enable the admin view. `RATELIMIT_STORAGE_URI` can point to shared Redis-compatible storage; otherwise limits are held in process memory.
 
 ### Vercel
 
@@ -59,7 +59,7 @@ Import the repository into Vercel with the project root as the Root Directory. A
 - Required for the contact form: `SECRET_KEY`, `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_RECIPIENT`.
 - Optional: `DATABASE_URL` for hosted PostgreSQL message storage; `ADMIN_PASSWORD` to enable `/admin/messages`; `RATELIMIT_STORAGE_URI` for shared rate-limit storage.
 
-Redeploy after adding or changing environment variables. If SMTP settings are missing or invalid, the site still loads and the contact endpoint returns a clear configuration error. If `DATABASE_URL` is omitted, no local database file or instance directory is created and contact messages are email-only.
+Redeploy after adding or changing environment variables. If SMTP settings are missing or invalid, the site still loads and the contact endpoint returns a clear configuration error. At startup, Vercel uses `/tmp/instance` rather than writing to the read-only project directory. If database access fails during a contact submission, the app still attempts email delivery and surfaces a warning when the email succeeds.
 
 ### Render
 

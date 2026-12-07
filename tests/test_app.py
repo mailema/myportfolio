@@ -1,9 +1,12 @@
 import base64
+import os
 import re
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+from flask import Flask
 
 from app import ContactMessage, create_app, db
 
@@ -96,7 +99,7 @@ class ContactRouteTests(unittest.TestCase):
                 headers=self.csrf_headers,
             )
 
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 502)
         self.assertFalse(response.json["ok"])
         self.assertEqual(self.message_count(), 1)
 
@@ -184,6 +187,66 @@ class ContactRouteTests(unittest.TestCase):
         self.assertEqual(response.json, {"ok": True, "error": ""})
         self.assertEqual(smtp.message["To"], "recipient@example.test")
         self.assertEqual(smtp.message["Reply-To"], "sender@example.com")
+
+    def test_email_delivery_succeeds_when_database_is_unavailable(self):
+        broken_database_path = Path(self.temp_dir.name) / "missing-directory" / "messages.sqlite"
+        app = create_app(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-secret",
+                "SQLALCHEMY_DATABASE_URI": f"sqlite:///{broken_database_path.as_posix()}",
+                "RATELIMIT_ENABLED": False,
+                "MAIL_SERVER": "smtp.example.test",
+                "MAIL_PORT": 587,
+                "MAIL_USERNAME": "sender@example.test",
+                "MAIL_PASSWORD": "test-password",
+                "MAIL_RECIPIENT": "recipient@example.test",
+            }
+        )
+        client = app.test_client()
+        form = client.get("/contact").get_data(as_text=True)
+        csrf_token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', form).group(1)
+        smtp = SMTPStub()
+        try:
+            with patch("app.smtplib.SMTP", return_value=smtp):
+                response = client.post(
+                    "/contact",
+                    json=self.valid_message,
+                    headers={"X-CSRFToken": csrf_token},
+                )
+        finally:
+            with app.app_context():
+                db.session.remove()
+                db.engine.dispose()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json["ok"])
+        self.assertIn("could not be saved", response.json["warning"])
+        self.assertEqual(smtp.message["To"], "recipient@example.test")
+
+    def test_vercel_uses_tmp_instance_directory(self):
+        config = {
+            "TESTING": True,
+            "SECRET_KEY": "test-secret",
+            "DATABASE_ENABLED": False,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        }
+        flask_factory = Flask
+
+        def build_flask(*args, **kwargs):
+            kwargs["instance_path"] = self.temp_dir.name
+            return flask_factory(*args, **kwargs)
+
+        with (
+            patch.dict(os.environ, {"VERCEL": "1"}),
+            patch.object(Path, "mkdir") as mkdir,
+            patch("app.Flask", side_effect=build_flask) as flask_mock,
+        ):
+            app = create_app(config)
+
+        self.assertEqual(Path(flask_mock.call_args.kwargs["instance_path"]), Path("/tmp/instance"))
+        self.assertEqual(Path(app.instance_path), Path(self.temp_dir.name))
+        mkdir.assert_called_once_with(parents=True, exist_ok=True)
 
 
 if __name__ == "__main__":

@@ -43,13 +43,14 @@ class ContactMessage(db.Model):
 
 
 def create_app(test_config=None):
-    app = Flask(__name__, static_folder="public", static_url_path="")
+    instance_path = Path("/tmp/instance") if os.getenv("VERCEL") else Path(__file__).resolve().parent / "instance"
+    instance_path.mkdir(parents=True, exist_ok=True)
+    app = Flask(__name__, static_folder="public", static_url_path="", instance_path=str(instance_path))
     app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
     database_url = os.getenv("DATABASE_URL", "").strip()
     if database_url.startswith("postgres://"):
-        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
-    elif database_url.startswith("postgresql://"):
-        database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+    sqlite_database_url = f"sqlite:///{(instance_path / 'contact_messages.db').as_posix()}"
     secret_key = os.getenv("SECRET_KEY", "").strip()
     try:
         mail_port = int(os.getenv("MAIL_PORT", "587"))
@@ -58,8 +59,8 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=secret_key or secrets.token_hex(32),
         SECRET_KEY_CONFIGURED=bool(secret_key),
-        DATABASE_ENABLED=bool(database_url),
-        SQLALCHEMY_DATABASE_URI=database_url or "sqlite://",
+        DATABASE_ENABLED=True,
+        SQLALCHEMY_DATABASE_URI=database_url or sqlite_database_url,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         MAIL_SERVER=os.getenv("MAIL_SERVER", ""),
         MAIL_PORT=mail_port,
@@ -143,6 +144,7 @@ def create_app(test_config=None):
             return jsonify(ok=False, error="Enter an email address in a valid format."), 400
 
         saved_message = ContactMessage(**values)
+        database_error = None
         if app.config["DATABASE_ENABLED"]:
             try:
                 db.create_all()
@@ -150,8 +152,8 @@ def create_app(test_config=None):
                 db.session.commit()
             except SQLAlchemyError:
                 db.session.rollback()
-                app.logger.exception("Could not save an incoming contact message.")
-                return jsonify(ok=False, error="Your message could not be saved. Please try again later."), 500
+                app.logger.exception("Could not save an incoming contact message; continuing with email delivery.")
+                database_error = "Your message could not be saved to the database."
 
         missing_mail_settings = [
             setting
@@ -167,8 +169,10 @@ def create_app(test_config=None):
             missing_mail_settings.append("MAIL_PORT")
         if missing_mail_settings:
             app.logger.error("Contact email is unavailable; configure: %s", ", ".join(missing_mail_settings))
-            if app.config["DATABASE_ENABLED"]:
+            if app.config["DATABASE_ENABLED"] and not database_error:
                 error = "Your message was saved, but email is not configured. Set the SMTP environment variables."
+            elif database_error:
+                error = f"{database_error} Contact email is not configured. Set the SMTP environment variables."
             else:
                 error = "Contact email is not configured. Set the SMTP environment variables and try again."
             return jsonify(ok=False, error=error), 503
@@ -200,15 +204,21 @@ def create_app(test_config=None):
                     smtp.login(app.config["MAIL_USERNAME"], app.config["MAIL_PASSWORD"])
                     smtp.send_message(email)
         except (smtplib.SMTPException, RuntimeError, OSError):
-            if app.config["DATABASE_ENABLED"]:
+            if app.config["DATABASE_ENABLED"] and not database_error:
                 app.logger.exception("Contact message %s was saved, but email delivery failed.", saved_message.id)
                 error = "Your message was saved, but email delivery failed. Please try again later."
+            elif database_error:
+                app.logger.exception("Contact message could not be saved or delivered.")
+                error = f"{database_error} Email delivery failed; please try again later."
             else:
                 app.logger.exception("Contact email delivery failed; no database is configured.")
                 error = "Email delivery failed and no database is configured to save your message. Please try again later."
-            return jsonify(ok=False, error=error), 500
+            return jsonify(ok=False, error=error), 502
 
-        return jsonify(ok=True, error="")
+        result = {"ok": True, "error": ""}
+        if database_error:
+            result["warning"] = f"{database_error} Your email was sent successfully."
+        return jsonify(result)
 
     def require_admin(view):
         @wraps(view)

@@ -155,7 +155,8 @@ if (contactForm instanceof HTMLFormElement) {
       contactForm.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute("aria-invalid"));
       if (emailInput instanceof HTMLInputElement) emailInput.setCustomValidity("");
       if (successMessage instanceof HTMLElement) {
-        successMessage.textContent = "Your message was sent successfully. Thank you for getting in touch.";
+        successMessage.textContent =
+          result.warning || "Your message was sent successfully. Thank you for getting in touch.";
         successMessage.hidden = false;
       }
     } catch (error) {
